@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tra cứu kết quả xét tuyển - Đại học Cần Thơ</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.1);
+            max-width: 600px;
+            width: 100%;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .container:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 35px 55px rgba(0, 0, 0, 0.15);
+        }
+
+        .logo {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 20px;
+            background: linear-gradient(45deg, #4CAF50, #45a049);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 28px;
+            font-weight: 600;
+        }
+
+        .subtitle {
+            color: #7f8c8d;
+            margin-bottom: 30px;
+            font-size: 16px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+            text-align: left;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #34495e;
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 15px 20px;
+            border: 2px solid #e1e8ed;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .search-btn {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .search-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .search-btn:active {
+            transform: translateY(0);
+        }
+
+        .result-container {
+            margin-top: 30px;
+            padding: 25px;
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a52 100%);
+            border-radius: 15px;
+            color: white;
+            display: none;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-title {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .result-info {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 10px 0;
+        }
+
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            padding: 5px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .result-row:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+        }
+
+        .result-label {
+            font-weight: 500;
+        }
+
+        .result-value {
+            font-weight: 600;
+        }
+
+        .status-fail {
+            background: linear-gradient(45deg, #e74c3c, #c0392b);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: 600;
+            display: inline-block;
+            animation: shake 2s infinite;
+        }
+
+        @keyframes shake {
+            0%, 100% {
+                transform: translateX(0);
+            }
+            25% {
+                transform: translateX(-5px);
+            }
+            75% {
+                transform: translateX(5px);
+            }
+        }
+
+        .rain {
+            position: fixed;
+            top: -10px;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 1000;
+        }
+
+        .rain-drop {
+            position: absolute;
+            width: 2px;
+            height: 20px;
+            background: #3498db;
+            animation: rain-fall 2s linear infinite;
+            opacity: 0.6;
+        }
+
+        @keyframes rain-fall {
+            0% {
+                transform: translateY(-100vh);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100vh);
+                opacity: 0;
+            }
+        }
+
+        .loading {
+            display: none;
+            margin: 20px 0;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 2s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .footer {
+            margin-top: 30px;
+            color: #7f8c8d;
+            font-size: 12px;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 30px 20px;
+            }
+            
+            h1 {
+                font-size: 24px;
+            }
+            
+            .result-row {
+                flex-direction: column;
+                text-align: left;
+            }
+            
+            .result-label {
+                margin-bottom: 5px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="logo">CTU</div>
+        <h1>Tra cứu kết quả xét tuyển</h1>
+        <p class="subtitle">Đại học Cần Thơ - Năm 2025</p>
+        
+        <form id="searchForm">
+            <div class="form-group">
+                <label for="cccd">Số căn cước công dân:</label>
+                <input type="text" id="cccd" name="cccd" placeholder="Nhập số CCCD của bạn" maxlength="12">
+            </div>
+            
+            <button type="submit" class="search-btn">
+                <span>🔍 Tra cứu kết quả</span>
+            </button>
+        </form>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Đang tìm kiếm kết quả...</p>
+        </div>
+
+        <div class="result-container" id="resultContainer">
+            <div class="result-title">😢 Kết quả xét tuyển</div>
+            <div class="result-info">
+                <div class="result-row">
+                    <span class="result-label">Họ và tên:</span>
+                    <span class="result-value" id="studentName">Lê Anh Tuấn</span>
+                </div>
+                <div class="result-row">
+                    <span class="result-label">Số CCCD:</span>
+                    <span class="result-value" id="studentCCCD">093207003395</span>
+                </div>
+                <div class="result-row">
+                    <span class="result-label">Ngành xét tuyển:</span>
+                    <span class="result-value" id="major">Bảo vệ thực vật</span>
+                </div>
+                <div class="result-row">
+                    <span class="result-label">Điểm xét tuyển:</span>
+                    <span class="result-value" id="score">18.5</span>
+                </div>
+                <div class="result-row">
+                    <span class="result-label">Trạng thái:</span>
+                    <span class="result-value">
+                        <span class="status-fail">❌ TRƯỢT</span>
+                    </span>
+                </div>
+                <div class="result-row">
+                    <span class="result-label">Thông báo:</span>
+                    <span class="result-value" id="message">Xin chúc mừng... có cái l mà đậu 😎</span>
+
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            © 2024 Đại học Cần Thơ - Hệ thống tra cứu kết quả xét tuyển
+        </div>
+    </div>
+
+    <div class="rain" id="rain"></div>
+
+    <script>
+        const form = document.getElementById('searchForm');
+        const loading = document.getElementById('loading');
+        const resultContainer = document.getElementById('resultContainer');
+        const rain = document.getElementById('rain');
+
+        // Danh sách các ngành học ngẫu nhiên
+        const majors = [
+            'Bảo vệ Thực vật',
+            'Nông học',
+            'Kinh tế Nông nghiệp'
+        ];
+
+
+        // Danh sách tên ngẫu nhiên
+        const names = [
+            'Nguyễn Văn Buồn',
+            'Trần Thị Xui Xẻo', 
+            'Lê Văn Trượt Rùi',
+            'Phạm Thị Unlucky',
+            'Hoàng Văn Sad',
+            'Vũ Thị Tiếc Quá',
+            'Đỗ Văn Thất Vọng',
+            'Ngô Thị Buồn Bã'
+        ];
+
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const cccdInput = document.getElementById('cccd');
+            const cccd = cccdInput.value.trim();
+            
+            if (!cccd) {
+                alert('Vui lòng nhập số CCCD!');
+                return;
+            }
+
+            if (cccd.length < 9) {
+                alert('Số CCCD không hợp lệ!');
+                return;
+            }
+
+            // Hiển thị loading
+            loading.style.display = 'block';
+            resultContainer.style.display = 'none';
+
+            // Simulate loading time
+            setTimeout(() => {
+                loading.style.display = 'none';
+                showResult(cccd);
+            }, 2000);
+        });
+
+        function showResult(cccd) {
+            // Cập nhật thông tin kết quả
+            const randomName = names[Math.floor(Math.random() * names.length)];
+            const randomMajor = majors[Math.floor(Math.random() * majors.length)];
+            const randomScore = (Math.random() * 3 + 15).toFixed(1); // Điểm từ 15-18
+
+            document.getElementById('studentName').textContent = 'Lê Anh Tuấn';
+            document.getElementById('studentCCCD').textContent = cccd.substring(0, 10) + '**';
+            document.getElementById('major').textContent = randomMajor;
+            document.getElementById('score').textContent = randomScore;
+
+            // Kiểm tra số CCCD đặc biệt
+            if (cccd.includes('093207003395')) {
+                document.getElementById('message').textContent = 'Có cái l mà đậu 😂';
+            } else {
+                const messages = [
+                    'Rất tiếc! Năm sau cố gắng hơn nhé! 💪',
+                    'Đừng nản lòng! Cơ hội còn nhiều! 🌟',
+                    'Thất bại là mẹ thành công! 📚',
+                    'Hãy học hỏi và thử lại năm sau! 💫',
+                    'Đây chỉ là khởi đầu thôi! 🚀'
+                ];
+                document.getElementById('message').textContent = messages[Math.floor(Math.random() * messages.length)];
+            }
+
+            // Hiển thị kết quả
+            resultContainer.style.display = 'block';
+            
+            // Tạo hiệu ứng mưa
+            createRain();
+            
+            // Scroll to result
+            resultContainer.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function createRain() {
+            for (let i = 0; i < 30; i++) {
+                const rainDrop = document.createElement('div');
+                rainDrop.className = 'rain-drop';
+                rainDrop.style.left = Math.random() * 100 + '%';
+                rainDrop.style.animationDelay = Math.random() * 2 + 's';
+                rainDrop.style.animationDuration = (Math.random() * 1 + 1.5) + 's';
+                rain.appendChild(rainDrop);
+                
+                // Remove rain after animation
+                setTimeout(() => {
+                    if (rainDrop.parentNode) {
+                        rainDrop.remove();
+                    }
+                }, 4000);
+            }
+        }
+
+        // Format CCCD input
+        document.getElementById('cccd').addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\D/g, '');
+            e.target.value = value;
+        });
+    </script>
+</body>
+</html>
